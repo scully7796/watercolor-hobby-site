@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>작품 갤러리 — 수채화 일기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:#e8a0a0; --sky:#a8c8e8; --mint:#a8d8c8; --lavender:#c8b8e8;
+  --peach:#f5d0a8; --ink:#2d2a35; --gray:#f8f7f5; --gray2:#ede9e4;
+  --gray6:#8a8078; --white:#fffefb;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--white);color:var(--ink);min-height:100vh;}
+
+/* blobs */
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.13;pointer-events:none;z-index:0;}
+.blob1{width:500px;height:500px;background:var(--rose);top:-100px;left:-100px;}
+.blob2{width:400px;height:400px;background:var(--sky);top:200px;right:-80px;}
+.blob3{width:350px;height:350px;background:var(--mint);bottom:100px;left:200px;}
+.blob4{width:300px;height:300px;background:var(--lavender);bottom:-50px;right:200px;}
+
+/* nav */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,254,251,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray2);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.logo{font-family:'Gowun Batang',serif;font-size:1.2rem;color:var(--ink);text-decoration:none;font-weight:700;}
+.nav-links{display:flex;gap:8px;}
+.nav-links a{text-decoration:none;color:var(--gray6);font-size:0.9rem;padding:6px 14px;border-radius:20px;transition:all 0.2s;}
+.nav-links a:hover{background:var(--gray2);color:var(--ink);}
+.nav-links a.active{background:var(--ink);color:var(--white);}
+
+/* main */
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:32px 24px;}
+
+/* page header */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.page-header h1{font-family:'Gowun Batang',serif;font-size:2rem;color:var(--ink);}
+.page-header p{color:var(--gray6);font-size:0.9rem;margin-top:4px;}
+.btn-add{background:var(--ink);color:var(--white);border:none;padding:10px 20px;border-radius:24px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:opacity 0.2s;}
+.btn-add:hover{opacity:0.8;}
+
+/* stats */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--white);border:1px solid var(--gray2);border-radius:16px;padding:20px;text-align:center;}
+.stat-num{font-family:'Gowun Batang',serif;font-size:2rem;color:var(--ink);font-weight:700;}
+.stat-label{color:var(--gray6);font-size:0.82rem;margin-top:4px;}
+
+/* filter bar */
+.filter-bar{display:flex;gap:12px;align-items:center;margin-bottom:24px;flex-wrap:wrap;}
+.search-input{flex:1;min-width:180px;padding:10px 16px;border:1px solid var(--gray2);border-radius:24px;font-size:0.9rem;background:var(--white);outline:none;font-family:'Noto Sans KR',sans-serif;}
+.search-input:focus{border-color:var(--sky);}
+.filter-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-btn{padding:7px 14px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);color:var(--gray6);font-size:0.83rem;cursor:pointer;transition:all 0.2s;font-family:'Noto Sans KR',sans-serif;}
+.filter-btn.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
+.sort-select{padding:9px 14px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);font-size:0.83rem;outline:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--ink);}
+
+/* gallery grid */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;}
+.art-card{background:var(--white);border:1px solid var(--gray2);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;}
+.art-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(45,42,53,0.1);}
+.card-img{aspect-ratio:4/3;position:relative;display:flex;align-items:center;justify-content:center;font-size:3.5rem;overflow:hidden;}
+.card-img::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 70%, rgba(255,255,255,0.3) 0%, transparent 60%);pointer-events:none;}
+.card-body{padding:16px;}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:500;margin-bottom:8px;}
+.badge-nature{background:#d4edda;color:#2d6a4f;}
+.badge-abstract{background:#e8d5f5;color:#6b3fa0;}
+.badge-still{background:#fde8d0;color:#a0522d;}
+.badge-portrait{background:#ffd6d6;color:#a0303e;}
+.badge-city{background:#d0e8ff;color:#1a5276;}
+.card-title{font-family:'Gowun Batang',serif;font-size:1.1rem;color:var(--ink);margin-bottom:6px;line-height:1.3;}
+.card-desc{font-size:0.83rem;color:var(--gray6);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:12px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.card-date{font-size:0.78rem;color:var(--gray6);}
+.card-actions{display:flex;gap:6px;}
+.btn-heart,.btn-share{background:none;border:1px solid var(--gray2);border-radius:16px;padding:5px 10px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;}
+.btn-heart:hover,.btn-share:hover{border-color:var(--rose);background:rgba(232,160,160,0.1);}
+.btn-heart.liked{background:rgba(232,160,160,0.2);border-color:var(--rose);}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(45,42,53,0.5);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:24px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-img{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:5rem;border-radius:20px 20px 0 0;position:relative;}
+.modal-img::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 70%, rgba(255,255,255,0.25) 0%, transparent 60%);border-radius:20px 20px 0 0;pointer-events:none;}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(255,254,251,0.9);border:none;width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;z-index:10;}
+.modal-body{padding:24px;}
+.modal-title{font-family:'Gowun Batang',serif;font-size:1.5rem;color:var(--ink);margin:10px 0 12px;}
+.modal-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.meta-item{font-size:0.82rem;color:var(--gray6);background:var(--gray2);padding:4px 10px;border-radius:10px;}
+.modal-desc{font-size:0.9rem;color:var(--ink);line-height:1.8;margin-bottom:16px;}
+.modal-share{display:flex;gap:8px;}
+.btn-sm{padding:7px 16px;border-radius:16px;font-size:0.83rem;cursor:pointer;border:1px solid var(--gray2);background:var(--white);font-family:'Noto Sans KR',sans-serif;transition:all 0.2s;}
+.btn-sm:hover{border-color:var(--sky);background:rgba(168,200,232,0.1);}
+
+/* add modal */
+.add-modal{max-width:520px;}
+.add-modal .modal-body{padding:28px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:0.85rem;color:var(--gray6);margin-bottom:6px;font-weight:500;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--gray2);border-radius:12px;font-size:0.9rem;background:var(--white);outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--ink);}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--sky);}
+.form-group textarea{resize:vertical;min-height:80px;}
+.color-row{display:flex;gap:10px;flex-wrap:wrap;}
+.color-dot{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border-color 0.2s;}
+.color-dot.selected{border-color:var(--ink);}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap;}
+.emoji-pick{font-size:1.5rem;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:2px solid transparent;transition:border-color 0.2s;}
+.emoji-pick.selected{border-color:var(--ink);background:var(--gray2);}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.btn-primary{background:var(--ink);color:var(--white);border:none;padding:10px 24px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.btn-cancel{background:none;border:1px solid var(--gray2);padding:10px 20px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--gray6);}
+.modal-header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-header h2{font-family:'Gowun Batang',serif;font-size:1.3rem;color:var(--ink);}
+.modal-header .modal-close{position:static;background:var(--gray2);width:32px;height:32px;}
+
+/* toast */
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--white);padding:12px 24px;border-radius:24px;font-size:0.9rem;z-index:300;transition:transform 0.3s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.no-results{text-align:center;padding:60px 20px;color:var(--gray6);font-size:1rem;}
+
+@media(max-width:860px){.stats-bar{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.stats-bar{grid-template-columns:repeat(2,1fr);}.gallery-grid{grid-template-columns:1fr;}.filter-bar{flex-direction:column;align-items:stretch;}.search-input{width:100%;}}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="blob blob4"></div>
+
+<nav>
+  <a href="index.html" class="logo">🎨 수채화 일기</a>
+  <div class="nav-links">
+    <a href="gallery.html" class="active">갤러리</a>
+    <a href="technique.html">기법 사전</a>
+    <a href="exhibit.html">전시 관람록</a>
+    <a href="memo.html">메모장</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div>
+      <h1>작품 갤러리</h1>
+      <p>나의 수채화 작품들을 모아봤어요 ✨</p>
+    </div>
+    <button class="btn-add" onclick="openAddModal()">+ 작품 추가</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">총 작품 수</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-likes">0</div><div class="stat-label">받은 좋아요</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-cats">0</div><div class="stat-label">카테고리 수</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-month">0</div><div class="stat-label">이번 달 작품</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" placeholder="🔍 제목으로 검색..." id="searchInput" oninput="renderGallery()">
+    <div class="filter-btns" id="filterBtns">
+      <button class="filter-btn active" data-cat="전체">전체</button>
+      <button class="filter-btn" data-cat="자연">자연</button>
+      <button class="filter-btn" data-cat="추상">추상</button>
+      <button class="filter-btn" data-cat="정물">정물</button>
+      <button class="filter-btn" data-cat="인물">인물</button>
+      <button class="filter-btn" data-cat="도시">도시</button>
+    </div>
+    <select class="sort-select" id="sortSelect" onchange="renderGallery()">
+      <option value="newest">최신순</option>
+      <option value="oldest">오래된순</option>
+      <option value="likes">좋아요순</option>
+    </select>
+  </div>
+
+  <div class="gallery-grid" id="galleryGrid"></div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-img" id="modalImg" style="font-size:5rem;"></div>
+    <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    <div class="modal-body">
+      <div id="modalBadge"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-share">
+        <button class="btn-sm">🔗 링크 복사</button>
+        <button class="btn-sm">📸 이미지 저장</button>
+        <button class="btn-sm">💌 공유하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal add-modal">
+    <div class="modal-header">
+      <h2>새 작품 추가</h2>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>작품 제목</label>
+        <input type="text" id="addTitle" placeholder="작품 제목을 입력하세요">
+      </div>
+      <div class="form-group">
+        <label>카테고리</label>
+        <select id="addCat">
+          <option value="자연">자연</option>
+          <option value="추상">추상</option>
+          <option value="정물">정물</option>
+          <option value="인물">인물</option>
+          <option value="도시">도시</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>설명</label>
+        <textarea id="addDesc" placeholder="작품에 대한 설명을 입력하세요"></textarea>
+      </div>
+      <div class="form-group">
+        <label>사용 기법</label>
+        <input type="text" id="addTech" placeholder="예: 웨트 온 웨트, 그라데이션 워시">
+      </div>
+      <div class="form-group">
+        <label>배경 색감</label>
+        <div class="color-row" id="colorRow">
+          <div class="color-dot" data-color="linear-gradient(135deg,#e8a0a0,#f5d0a8)" style="background:linear-gradient(135deg,#e8a0a0,#f5d0a8)"></div>
+          <div class="color-dot" data-color="linear-gradient(135deg,#a8c8e8,#c8b8e8)" style="background:linear-gradient(135deg,#a8c8e8,#c8b8e8)"></div>
+          <div class="color-dot" data-color="linear-gradient(135deg,#a8d8c8,#a8c8e8)" style="background:linear-gradient(135deg,#a8d8c8,#a8c8e8)"></div>
+          <div class="color-dot" data-color="linear-gradient(135deg,#f5d0a8,#e8a0a0)" style="background:linear-gradient(135deg,#f5d0a8,#e8a0a0)"></div>
+          <div class="color-dot" data-color="linear-gradient(135deg,#c8b8e8,#a8d8c8)" style="background:linear-gradient(135deg,#c8b8e8,#a8d8c8)"></div>
+          <div class="color-dot" data-color="linear-gradient(135deg,#a8d8c8,#f5d0a8)" style="background:linear-gradient(135deg,#a8d8c8,#f5d0a8)"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>대표 이모지</label>
+        <div class="emoji-row" id="emojiRow">
+          <div class="emoji-pick" data-emoji="🌸">🌸</div>
+          <div class="emoji-pick" data-emoji="🌿">🌿</div>
+          <div class="emoji-pick" data-emoji="🌅">🌅</div>
+          <div class="emoji-pick" data-emoji="🎋">🎋</div>
+          <div class="emoji-pick" data-emoji="🍂">🍂</div>
+          <div class="emoji-pick" data-emoji="🌊">🌊</div>
+          <div class="emoji-pick" data-emoji="🌙">🌙</div>
+          <div class="emoji-pick" data-emoji="⛰️">⛰️</div>
+          <div class="emoji-pick" data-emoji="🌺">🌺</div>
+          <div class="emoji-pick" data-emoji="🦋">🦋</div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="closeModal('addModal')">취소</button>
+        <button class="btn-primary" onclick="saveArtwork()">저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_ARTWORKS = [
+  {id:1,title:"봄의 벚꽃",cat:"자연",desc:"연한 분홍빛 벚꽃이 흩날리는 봄날의 풍경을 담았습니다. 물이 많은 웨트 온 웨트 기법으로 꽃잎의 투명한 질감을 표현했어요.",tech:"웨트 온 웨트, 그라데이션 워시",date:"2026-04-15",emoji:"🌸",bg:"linear-gradient(135deg,#f5d0a8,#e8a0a0)",likes:12},
+  {id:2,title:"여름 바다",cat:"자연",desc:"한여름 맑고 푸른 바다를 바라보며 그린 작품입니다. 파도의 움직임을 드라이브러시로 표현했습니다.",tech:"드라이브러시, 웨트 온 드라이",date:"2026-03-22",emoji:"🌊",bg:"linear-gradient(135deg,#a8c8e8,#a8d8c8)",likes:8},
+  {id:3,title:"가을 단풍",cat:"자연",desc:"붉고 노란 단풍이 물드는 가을 숲의 한 장면. 글레이징 기법을 여러 번 반복해 깊이감을 살렸습니다.",tech:"글레이징, 웨트 온 드라이",date:"2025-10-30",emoji:"🍂",bg:"linear-gradient(135deg,#f5d0a8,#e8a0a0)",likes:15},
+  {id:4,title:"도심의 밤",cat:"도시",desc:"불빛이 가득한 도시의 야경을 수채화로 담았습니다. 마스킹 기법으로 빛나는 창문을 표현했어요.",tech:"마스킹, 웨트 온 웨트",date:"2026-02-14",emoji:"🌙",bg:"linear-gradient(135deg,#c8b8e8,#2d2a35)",likes:20},
+  {id:5,title:"정물 — 꽃병",cat:"정물",desc:"흰 꽃병에 담긴 라벤더 다발을 조심스럽게 관찰하며 그렸습니다. 빛과 그림자의 대비를 살린 작품입니다.",tech:"웨트 온 드라이, 글레이징",date:"2026-01-10",emoji:"💐",bg:"linear-gradient(135deg,#c8b8e8,#a8d8c8)",likes:6},
+  {id:6,title:"추상 — 감정의 파도",cat:"추상",desc:"내 안의 감정들을 색과 선으로 자유롭게 표현한 추상 작품입니다. 블룸 기법으로 경계가 번지는 느낌을 살렸어요.",tech:"블룸/백런, 웨트 온 웨트",date:"2026-04-01",emoji:"🫧",bg:"linear-gradient(135deg,#a8c8e8,#c8b8e8)",likes:18},
+  {id:7,title:"할머니 초상",cat:"인물",desc:"할머니의 따뜻한 미소를 담은 인물 수채화입니다. 피부 톤의 섬세한 표현을 위해 글레이징을 반복했습니다.",tech:"글레이징, 웨트 온 드라이",date:"2025-12-24",emoji:"👵",bg:"linear-gradient(135deg,#f5d0a8,#c8b8e8)",likes:25},
+  {id:8,title:"골목의 아침",cat:"도시",desc:"이른 아침 햇살이 스며드는 좁은 골목길을 그렸습니다. 원근감과 빛 표현에 집중한 작품이에요.",tech:"드라이브러시, 마스킹",date:"2026-03-05",emoji:"🏘️",bg:"linear-gradient(135deg,#f5d0a8,#a8c8e8)",likes:9},
+  {id:9,title:"대나무 숲",cat:"자연",desc:"초록빛 대나무가 가득한 숲속 풍경. 수직선의 리듬감을 살리는 데 집중했습니다.",tech:"드라이브러시, 웨트 온 드라이",date:"2026-02-28",emoji:"🎋",bg:"linear-gradient(135deg,#a8d8c8,#a8c8e8)",likes:11},
+];
+
+let artworks = [];
+let likes = {};
+let currentCat = '전체';
+let selectedColor = null;
+let selectedEmoji = null;
+
+function init() {
+  const saved = localStorage.getItem('gallery_artworks');
+  artworks = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_ARTWORKS));
+  likes = JSON.parse(localStorage.getItem('gallery_likes') || '{}');
+  setupFilters();
+  renderGallery();
+}
+
+function setupFilters() {
+  document.querySelectorAll('#filterBtns .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterBtns .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      renderGallery();
+    });
+  });
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let list = artworks.filter(a => {
+    const matchCat = currentCat === '전체' || a.cat === currentCat;
+    const matchQ = !q || a.title.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  if (sort === 'newest') list.sort((a,b) => b.date.localeCompare(a.date));
+  else if (sort === 'oldest') list.sort((a,b) => a.date.localeCompare(b.date));
+  else if (sort === 'likes') list.sort((a,b) => (b.likes + (likes[b.id]?1:0)) - (a.likes + (likes[a.id]?1:0)));
+  return list;
+}
+
+function catBadge(cat) {
+  const map = {자연:'badge-nature',추상:'badge-abstract',정물:'badge-still',인물:'badge-portrait',도시:'badge-city'};
+  return `<span class="badge ${map[cat]||''}">${cat}</span>`;
+}
+
+function renderGallery() {
+  const list = getFiltered();
+  const grid = document.getElementById('galleryGrid');
+  if (!list.length) { grid.innerHTML = '<div class="no-results">검색 결과가 없습니다 🎨</div>'; updateStats(); return; }
+  grid.innerHTML = list.map(a => {
+    const liked = likes[a.id];
+    const totalLikes = a.likes + (liked ? 1 : 0);
+    return `<div class="art-card" onclick="openDetail(${a.id})">
+      <div class="card-img" style="background:${a.bg}">${a.emoji}</div>
+      <div class="card-body">
+        ${catBadge(a.cat)}
+        <div class="card-title">${a.title}</div>
+        <div class="card-desc">${a.desc}</div>
+        <div class="card-footer">
+          <span class="card-date">${a.date}</span>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button class="btn-heart ${liked?'liked':''}" onclick="toggleLike(${a.id},this)">❤️ ${totalLikes}</button>
+            <button class="btn-share" onclick="showToast('링크가 복사되었습니다!')">🔗</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function updateStats() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('stat-total').textContent = artworks.length;
+  const totalLikes = artworks.reduce((s,a) => s + a.likes + (likes[a.id]?1:0), 0);
+  document.getElementById('stat-likes').textContent = totalLikes;
+  const cats = new Set(artworks.map(a => a.cat));
+  document.getElementById('stat-cats').textContent = cats.size;
+  const monthly = artworks.filter(a => a.date.startsWith(thisMonth)).length;
+  document.getElementById('stat-month').textContent = monthly;
+}
+
+function toggleLike(id, btn) {
+  if (likes[id]) { delete likes[id]; } else { likes[id] = true; }
+  localStorage.setItem('gallery_likes', JSON.stringify(likes));
+  renderGallery();
+}
+
+function openDetail(id) {
+  const a = artworks.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('modalImg').style.background = a.bg;
+  document.getElementById('modalImg').textContent = a.emoji;
+  document.getElementById('modalBadge').innerHTML = catBadge(a.cat);
+  document.getElementById('modalTitle').textContent = a.title;
+  document.getElementById('modalMeta').innerHTML = `<span class="meta-item">📅 ${a.date}</span><span class="meta-item">🏷️ ${a.cat}</span><span class="meta-item">🖌️ ${a.tech}</span>`;
+  document.getElementById('modalDesc').textContent = a.desc;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function openAddModal() {
+  selectedColor = null; selectedEmoji = null;
+  document.getElementById('addTitle').value = '';
+  document.getElementById('addDesc').value = '';
+  document.getElementById('addTech').value = '';
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+  document.querySelectorAll('.emoji-pick').forEach(e => e.classList.remove('selected'));
+  // color dot selection
+  document.querySelectorAll('.color-dot').forEach(d => {
+    d.onclick = () => { selectedColor = d.dataset.color; document.querySelectorAll('.color-dot').forEach(x=>x.classList.remove('selected')); d.classList.add('selected'); };
+  });
+  document.querySelectorAll('.emoji-pick').forEach(e => {
+    e.onclick = () => { selectedEmoji = e.dataset.emoji; document.querySelectorAll('.emoji-pick').forEach(x=>x.classList.remove('selected')); e.classList.add('selected'); };
+  });
+  document.getElementById('addModal').classList.add('open');
+}
+
+function saveArtwork() {
+  const title = document.getElementById('addTitle').value.trim();
+  if (!title) { showToast('제목을 입력해주세요'); return; }
+  const newArt = {
+    id: Date.now(),
+    title,
+    cat: document.getElementById('addCat').value,
+    desc: document.getElementById('addDesc').value || '새로 추가한 작품입니다.',
+    tech: document.getElementById('addTech').value || '미기입',
+    date: new Date().toISOString().slice(0,10),
+    emoji: selectedEmoji || '🎨',
+    bg: selectedColor || 'linear-gradient(135deg,#a8d8c8,#a8c8e8)',
+    likes: 0
+  };
+  artworks.unshift(newArt);
+  localStorage.setItem('gallery_artworks', JSON.stringify(artworks));
+  closeModal('addModal');
+  renderGallery();
+  showToast('작품이 추가되었습니다 🎉');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+init();
+</script>
+</body>
+</html>

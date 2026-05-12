@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전시 관람록 — 수채화 일기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:#e8a0a0; --sky:#a8c8e8; --mint:#a8d8c8; --lavender:#c8b8e8;
+  --peach:#f5d0a8; --ink:#2d2a35; --gray:#f8f7f5; --gray2:#ede9e4;
+  --gray6:#8a8078; --white:#fffefb;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--white);color:var(--ink);min-height:100vh;}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.13;pointer-events:none;z-index:0;}
+.blob1{width:500px;height:500px;background:var(--peach);top:-100px;left:-100px;}
+.blob2{width:400px;height:400px;background:var(--rose);top:200px;right:-80px;}
+.blob3{width:350px;height:350px;background:var(--sky);bottom:100px;left:200px;}
+.blob4{width:300px;height:300px;background:var(--mint);bottom:-50px;right:200px;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(255,254,251,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray2);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.logo{font-family:'Gowun Batang',serif;font-size:1.2rem;color:var(--ink);text-decoration:none;font-weight:700;}
+.nav-links{display:flex;gap:8px;}
+.nav-links a{text-decoration:none;color:var(--gray6);font-size:0.9rem;padding:6px 14px;border-radius:20px;transition:all 0.2s;}
+.nav-links a:hover{background:var(--gray2);color:var(--ink);}
+.nav-links a.active{background:var(--ink);color:var(--white);}
+
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:32px 24px;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.page-header h1{font-family:'Gowun Batang',serif;font-size:2rem;color:var(--ink);}
+.page-header p{color:var(--gray6);font-size:0.9rem;margin-top:4px;}
+.btn-add{background:var(--ink);color:var(--white);border:none;padding:10px 20px;border-radius:24px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:opacity 0.2s;}
+.btn-add:hover{opacity:0.8;}
+
+.layout{display:grid;grid-template-columns:1fr 280px;gap:28px;align-items:start;}
+
+/* filter bar */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px;}
+.filter-btn{padding:7px 14px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);color:var(--gray6);font-size:0.83rem;cursor:pointer;transition:all 0.2s;font-family:'Noto Sans KR',sans-serif;}
+.filter-btn.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
+.sort-select{padding:8px 14px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);font-size:0.83rem;outline:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--ink);margin-left:auto;}
+
+/* exhibit card */
+.exhibit-card{background:var(--white);border:1px solid var(--gray2);border-radius:20px;padding:20px;display:flex;gap:20px;margin-bottom:16px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;}
+.exhibit-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(45,42,53,0.09);}
+.exhibit-thumb{width:160px;min-height:120px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden;}
+.exhibit-thumb::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 60%,rgba(255,255,255,0.25) 0%,transparent 60%);}
+.exhibit-info{flex:1;}
+.exhibit-title-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;}
+.exhibit-title{font-family:'Gowun Batang',serif;font-size:1.15rem;color:var(--ink);line-height:1.3;}
+.stars{font-size:1rem;letter-spacing:2px;}
+.exhibit-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:0.8rem;color:var(--gray6);margin-bottom:10px;align-items:center;}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:500;}
+.badge-water{background:#d0e8ff;color:#1a5276;}
+.badge-oil{background:#fde8d0;color:#a0522d;}
+.badge-mixed{background:#e8d5f5;color:#6b3fa0;}
+.badge-photo{background:#d4edda;color:#2d6a4f;}
+.badge-etc{background:#ede9e4;color:#8a8078;}
+.exhibit-review{font-size:0.86rem;color:var(--ink);line-height:1.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;}
+.keywords{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.keyword-tag{padding:3px 10px;background:var(--gray2);border-radius:10px;font-size:0.76rem;color:var(--gray6);}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.card-date{font-size:0.78rem;color:var(--gray6);}
+.card-actions{display:flex;gap:8px;}
+.btn-sm{padding:6px 14px;border-radius:14px;border:1px solid var(--gray2);background:var(--white);font-size:0.78rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.2s;}
+.btn-sm:hover{border-color:var(--sky);background:rgba(168,200,232,0.1);}
+.btn-del{color:var(--rose);border-color:rgba(232,160,160,0.4);}
+.btn-del:hover{background:rgba(232,160,160,0.1);border-color:var(--rose);}
+
+/* sidebar */
+.sidebar{display:flex;flex-direction:column;gap:20px;}
+.side-card{background:var(--white);border:1px solid var(--gray2);border-radius:20px;padding:20px;}
+.side-card h3{font-family:'Gowun Batang',serif;font-size:1rem;color:var(--ink);margin-bottom:14px;}
+
+/* stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.s-item{text-align:center;padding:10px;background:var(--gray2);border-radius:12px;}
+.s-num{font-family:'Gowun Batang',serif;font-size:1.4rem;color:var(--ink);}
+.s-label{font-size:0.72rem;color:var(--gray6);margin-top:2px;}
+.s-full{grid-column:1/-1;background:rgba(200,184,232,0.15);border:1px solid var(--lavender);}
+
+/* wishlist */
+.wish-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray2);}
+.wish-item:last-of-type{border:none;}
+.wish-dot{width:8px;height:8px;border-radius:50%;background:var(--lavender);flex-shrink:0;}
+.wish-name{font-size:0.85rem;color:var(--ink);flex:1;}
+.btn-wish-add{width:100%;padding:8px;border:1px dashed var(--gray2);border-radius:10px;background:none;color:var(--gray6);font-size:0.82rem;cursor:pointer;margin-top:10px;font-family:'Noto Sans KR',sans-serif;transition:border-color 0.2s;}
+.btn-wish-add:hover{border-color:var(--lavender);}
+.wish-input{width:100%;padding:8px 12px;border:1px solid var(--lavender);border-radius:10px;font-size:0.85rem;outline:none;margin-top:8px;font-family:'Noto Sans KR',sans-serif;}
+
+/* genre chart */
+.genre-bar-item{margin-bottom:10px;}
+.genre-label{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--gray6);margin-bottom:4px;}
+.genre-track{height:6px;background:var(--gray2);border-radius:3px;overflow:hidden;}
+.genre-fill{height:100%;border-radius:3px;}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(45,42,53,0.5);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:24px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-img-area{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:5rem;border-radius:20px 20px 0 0;position:relative;}
+.modal-img-area::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 70%,rgba(255,255,255,0.2) 0%,transparent 60%);border-radius:20px 20px 0 0;pointer-events:none;}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(255,254,251,0.9);border:none;width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;z-index:10;}
+.modal-body{padding:24px;}
+.modal-title{font-family:'Gowun Batang',serif;font-size:1.5rem;color:var(--ink);margin:10px 0 8px;}
+.modal-stars{font-size:1.2rem;margin-bottom:12px;}
+.modal-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.meta-item{font-size:0.82rem;color:var(--gray6);background:var(--gray2);padding:6px 10px;border-radius:10px;}
+.modal-review{font-size:0.9rem;color:var(--ink);line-height:1.8;margin-bottom:14px;}
+.modal-share{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* add modal */
+.add-modal-inner{max-width:520px;padding:28px;}
+.add-modal-inner h2{font-family:'Gowun Batang',serif;font-size:1.3rem;color:var(--ink);margin-bottom:20px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.85rem;color:var(--gray6);margin-bottom:6px;font-weight:500;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--gray2);border-radius:12px;font-size:0.9rem;background:var(--white);outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--ink);}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--sky);}
+.form-group textarea{resize:vertical;min-height:90px;}
+.star-picker{display:flex;gap:8px;}
+.star-pick{font-size:1.6rem;cursor:pointer;opacity:0.3;transition:opacity 0.15s,transform 0.15s;}
+.star-pick.on{opacity:1;}
+.star-pick:hover{transform:scale(1.2);}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.btn-primary{background:var(--ink);color:var(--white);border:none;padding:10px 24px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.btn-cancel{background:none;border:1px solid var(--gray2);padding:10px 20px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--gray6);}
+
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--white);padding:12px 24px;border-radius:24px;font-size:0.9rem;z-index:300;transition:transform 0.3s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.no-results{padding:40px;text-align:center;color:var(--gray6);}
+
+@media(max-width:860px){.layout{grid-template-columns:1fr;}.exhibit-card{flex-direction:column;}.exhibit-thumb{width:100%;min-height:160px;}}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr 1fr;}.exhibit-card{gap:14px;}}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="blob blob4"></div>
+
+<nav>
+  <a href="index.html" class="logo">🎨 수채화 일기</a>
+  <div class="nav-links">
+    <a href="gallery.html">갤러리</a>
+    <a href="technique.html">기법 사전</a>
+    <a href="exhibit.html" class="active">전시 관람록</a>
+    <a href="memo.html">메모장</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div>
+      <h1>전시 관람록</h1>
+      <p>내가 다녀온 전시들의 소감과 기록을 남겨요 🏛️</p>
+    </div>
+    <button class="btn-add" onclick="openAddModal()">+ 전시 기록</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="filter-row" id="filterRow">
+        <button class="filter-btn active" data-genre="전체">전체</button>
+        <button class="filter-btn" data-genre="수채화">수채화</button>
+        <button class="filter-btn" data-genre="유화">유화</button>
+        <button class="filter-btn" data-genre="혼합매체">혼합매체</button>
+        <button class="filter-btn" data-genre="사진">사진</button>
+        <button class="filter-btn" data-genre="기타">기타</button>
+        <select class="sort-select" id="sortSelect" onchange="renderExhibits()">
+          <option value="newest">최신순</option>
+          <option value="stars">별점순</option>
+        </select>
+      </div>
+      <div id="exhibitList"></div>
+    </div>
+
+    <div class="sidebar">
+      <!-- 통계 -->
+      <div class="side-card">
+        <h3>📊 관람 통계</h3>
+        <div class="stat-grid" id="statGrid">
+          <div class="s-item"><div class="s-num" id="st-total">0</div><div class="s-label">총 관람</div></div>
+          <div class="s-item"><div class="s-num" id="st-year">0</div><div class="s-label">올해 관람</div></div>
+          <div class="s-item"><div class="s-num" id="st-avg">-</div><div class="s-label">평균 별점</div></div>
+          <div class="s-item"><div class="s-num" id="st-museums">0</div><div class="s-label">방문 미술관</div></div>
+          <div class="s-item s-full"><div style="font-size:0.8rem;color:var(--gray6);">즐겨 찾는 장르</div><div class="s-num" id="st-fav" style="font-size:1.1rem;margin-top:4px;">—</div></div>
+        </div>
+      </div>
+
+      <!-- 위시리스트 -->
+      <div class="side-card">
+        <h3>✨ 가고 싶은 전시</h3>
+        <div id="wishList"></div>
+        <button class="btn-wish-add" onclick="showWishInput()">+ 위시리스트 추가</button>
+        <input type="text" class="wish-input" id="wishInput" placeholder="전시 이름 입력 후 Enter" style="display:none" onkeydown="addWish(event)">
+      </div>
+
+      <!-- 장르 차트 -->
+      <div class="side-card">
+        <h3>🎭 장르별 분포</h3>
+        <div id="genreChart"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-img-area" id="dModalImg"></div>
+    <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    <div class="modal-body">
+      <div id="dModalBadge"></div>
+      <div class="modal-title" id="dModalTitle"></div>
+      <div class="modal-stars" id="dModalStars"></div>
+      <div class="modal-meta-grid" id="dModalMeta"></div>
+      <div class="modal-review" id="dModalReview"></div>
+      <div class="keywords" id="dModalKeys"></div>
+      <div class="modal-share">
+        <button class="btn-sm" onclick="showToast('링크가 복사되었습니다!')">🔗 링크 복사</button>
+        <button class="btn-sm" onclick="showToast('공유 기능 준비 중입니다.')">💌 공유하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="add-modal-inner">
+      <h2>전시 기록 추가 🏛️</h2>
+      <button class="modal-close" onclick="closeModal('addModal')" style="position:absolute;top:16px;right:16px;background:var(--gray2);border:none;width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;">✕</button>
+      <div class="form-group">
+        <label>전시 제목</label>
+        <input type="text" id="addTitle" placeholder="전시 제목을 입력하세요">
+      </div>
+      <div class="form-group">
+        <label>장르</label>
+        <select id="addGenre">
+          <option value="수채화">수채화</option>
+          <option value="유화">유화</option>
+          <option value="혼합매체">혼합매체</option>
+          <option value="사진">사진</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>미술관명</label>
+        <input type="text" id="addMuseum" placeholder="미술관 이름">
+      </div>
+      <div class="form-group">
+        <label>위치</label>
+        <input type="text" id="addLocation" placeholder="예: 서울 종로구">
+      </div>
+      <div class="form-group">
+        <label>관람일</label>
+        <input type="date" id="addDate">
+      </div>
+      <div class="form-group">
+        <label>별점</label>
+        <div class="star-picker" id="starPicker">
+          <span class="star-pick" data-v="1">⭐</span>
+          <span class="star-pick" data-v="2">⭐</span>
+          <span class="star-pick" data-v="3">⭐</span>
+          <span class="star-pick" data-v="4">⭐</span>
+          <span class="star-pick" data-v="5">⭐</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>키워드 태그 (쉼표로 구분)</label>
+        <input type="text" id="addKeywords" placeholder="예: 인상주의, 빛과 색, 감동">
+      </div>
+      <div class="form-group">
+        <label>관람 소감</label>
+        <textarea id="addReview" placeholder="전시를 관람한 소감을 자유롭게 적어주세요."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="closeModal('addModal')">취소</button>
+        <button class="btn-primary" onclick="saveExhibit()">저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_EXHIBITS = [
+  {id:1,title:"모네의 빛과 색채 — 인상주의 특별전",genre:"수채화",museum:"국립현대미술관",location:"서울 종로구",date:"2026-04-10",stars:5,review:"빛의 마법사라는 별명이 전혀 과하지 않았습니다. 수련 연작을 실제로 보는 순간 압도적인 감동이 밀려왔어요. 물의 반짝임, 수련의 부드러운 경계가 수채화와 너무도 닮아있다는 걸 새삼 느꼈습니다. 색을 쌓아가는 방식, 빛을 담는 방법 모두가 큰 공부였어요.",keywords:["인상주의","빛과 색","수련","감동"],emoji:"🌸",bg:"linear-gradient(135deg,#f5d0a8,#a8c8e8)"},
+  {id:2,title:"현대 수채화의 흐름 2025",genre:"수채화",museum:"서울시립미술관",location:"서울 중구",date:"2026-03-02",stars:4,review:"국내외 현역 수채화 작가들의 다양한 작품을 한자리에서 볼 수 있어서 좋았습니다. 웨트 온 웨트 기법의 극단적인 활용이 인상 깊었고, 디지털과 수채화를 접목한 작품도 흥미로웠어요.",keywords:["현대수채화","국내작가","기법연구"],emoji:"🎨",bg:"linear-gradient(135deg,#a8d8c8,#c8b8e8)"},
+  {id:3,title:"베르메르의 세계 — 네덜란드 황금시대",genre:"유화",museum:"예술의전당 한가람미술관",location:"서울 서초구",date:"2026-02-14",stars:5,review:"일상의 순간을 영원으로 만드는 베르메르의 힘이 놀라웠습니다. 빛이 창문으로 스며드는 방식, 직물의 질감 표현 모두가 경이로웠어요. 수채화에서도 빛의 방향성을 더 의식해야겠다는 생각을 했습니다.",keywords:["네덜란드황금시대","빛의표현","베르메르"],emoji:"🌟",bg:"linear-gradient(135deg,#f5d0a8,#c8b8e8)"},
+  {id:4,title:"아라리오 갤러리 — 혼합매체 개인전",genre:"혼합매체",museum:"아라리오 갤러리",location:"서울 종로구",date:"2026-01-20",stars:3,review:"수채화와 드로잉, 콜라주를 혼합한 실험적인 작품들이 가득했습니다. 개성 있는 시도들이 흥미로웠지만, 개인적으로는 좀 더 전통적인 기법을 선호하는 편이라 완전히 공감하기는 어려웠어요.",keywords:["혼합매체","실험적","콜라주"],emoji:"🎭",bg:"linear-gradient(135deg,#c8b8e8,#a8d8c8)"},
+  {id:5,title:"한국의 사계절 — 수채화 사진전",genre:"사진",museum:"갤러리나우",location:"서울 강남구",date:"2025-11-08",stars:4,review:"수채화 느낌으로 후처리한 사진들과 실제 수채화 작품을 나란히 배치한 기획이 신선했습니다. 사진이 포착한 빛과 수채화가 재현하는 빛의 차이를 비교하는 재미가 있었어요.",keywords:["사계절","한국미","사진과수채화"],emoji:"📸",bg:"linear-gradient(135deg,#a8c8e8,#f5d0a8)"},
+  {id:6,title:"김환기 — 어디서 무엇이 되어 다시 만나랴",genre:"유화",museum:"환기미술관",location:"서울 종로구",date:"2025-09-15",stars:5,review:"한국적 서정을 세계적 언어로 승화시킨 김환기의 작품 앞에서 한동안 움직일 수 없었습니다. 점 하나하나에 담긴 감정, 색의 울림이 마음 깊이 남았어요. 수채화를 배우는 이유를 다시 생각하게 된 전시였습니다.",keywords:["한국미술","점묘","서정성","감동"],emoji:"💙",bg:"linear-gradient(135deg,#a8c8e8,#c8b8e8)"},
+];
+
+const WISH_DEFAULT = ["피카소 & 브라크 큐비즘전", "에드워드 호퍼 회고전", "일본 수채화 거장전"];
+const GENRE_COLORS = {수채화:'var(--sky)',유화:'var(--peach)',혼합매체:'var(--lavender)',사진:'var(--mint)',기타:'var(--rose)'};
+const BADGE_CLS = {수채화:'badge-water',유화:'badge-oil',혼합매체:'badge-mixed',사진:'badge-photo',기타:'badge-etc'};
+
+let exhibits = [];
+let wishlist = [];
+let currentGenre = '전체';
+let selectedStars = 0;
+
+function init() {
+  const saved = localStorage.getItem('exhibitions');
+  exhibits = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_EXHIBITS));
+  wishlist = JSON.parse(localStorage.getItem('exhibit_wishlist') || JSON.stringify(WISH_DEFAULT));
+  setupFilters();
+  renderExhibits();
+  renderWishlist();
+  setupStarPicker();
+}
+
+function setupFilters() {
+  document.querySelectorAll('#filterRow .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterRow .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentGenre = btn.dataset.genre;
+      renderExhibits();
+    });
+  });
+}
+
+function setupStarPicker() {
+  document.querySelectorAll('.star-pick').forEach(s => {
+    s.addEventListener('click', () => {
+      selectedStars = parseInt(s.dataset.v);
+      document.querySelectorAll('.star-pick').forEach((x,i) => x.classList.toggle('on', i < selectedStars));
+    });
+  });
+}
+
+function getFiltered() {
+  const sort = document.getElementById('sortSelect').value;
+  let list = exhibits.filter(e => currentGenre === '전체' || e.genre === currentGenre);
+  if (sort === 'newest') list.sort((a,b) => b.date.localeCompare(a.date));
+  else list.sort((a,b) => b.stars - a.stars);
+  return list;
+}
+
+function starStr(n) { return '⭐'.repeat(n) + '☆'.repeat(5-n); }
+
+function renderExhibits() {
+  const list = getFiltered();
+  const el = document.getElementById('exhibitList');
+  if (!list.length) { el.innerHTML = '<div class="no-results">기록된 전시가 없습니다 🏛️</div>'; updateStats(); renderGenreChart(); return; }
+  el.innerHTML = list.map(e => `
+    <div class="exhibit-card" onclick="openDetail(${e.id})">
+      <div class="exhibit-thumb" style="background:${e.bg}">${e.emoji}</div>
+      <div class="exhibit-info">
+        <div class="exhibit-title-row">
+          <div class="exhibit-title">${e.title}</div>
+          <div class="stars">${starStr(e.stars)}</div>
+        </div>
+        <div class="exhibit-meta">
+          <span>🏛️ ${e.museum}</span>
+          <span>📍 ${e.location}</span>
+          <span>📅 ${e.date}</span>
+          <span class="badge ${BADGE_CLS[e.genre]||'badge-etc'}">${e.genre}</span>
+        </div>
+        <div class="exhibit-review">${e.review}</div>
+        <div class="keywords">${e.keywords.map(k=>`<span class="keyword-tag">${k}</span>`).join('')}</div>
+        <div class="card-footer">
+          <span class="card-date">기록일 ${e.date}</span>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button class="btn-sm" onclick="showToast('메모장에 연결됩니다.')">📎 메모 연결</button>
+            <button class="btn-sm btn-del" onclick="deleteExhibit(${e.id})">🗑️ 삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  updateStats();
+  renderGenreChart();
+}
+
+function updateStats() {
+  const now = new Date();
+  const thisYear = now.getFullYear().toString();
+  document.getElementById('st-total').textContent = exhibits.length;
+  document.getElementById('st-year').textContent = exhibits.filter(e => e.date.startsWith(thisYear)).length;
+  const avg = exhibits.length ? (exhibits.reduce((s,e) => s+e.stars, 0) / exhibits.length).toFixed(1) : '-';
+  document.getElementById('st-avg').textContent = avg;
+  const museums = new Set(exhibits.map(e => e.museum));
+  document.getElementById('st-museums').textContent = museums.size;
+  // fav genre
+  const counts = {};
+  exhibits.forEach(e => counts[e.genre] = (counts[e.genre]||0) + 1);
+  const fav = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+  document.getElementById('st-fav').textContent = fav ? fav[0] : '—';
+}
+
+function renderGenreChart() {
+  const counts = {};
+  exhibits.forEach(e => counts[e.genre] = (counts[e.genre]||0)+1);
+  const total = exhibits.length || 1;
+  const genres = ['수채화','유화','혼합매체','사진','기타'];
+  document.getElementById('genreChart').innerHTML = genres.map(g => {
+    const cnt = counts[g] || 0;
+    const pct = Math.round(cnt / total * 100);
+    return `<div class="genre-bar-item">
+      <div class="genre-label"><span>${g}</span><span>${cnt}회</span></div>
+      <div class="genre-track"><div class="genre-fill" style="width:${pct}%;background:${GENRE_COLORS[g]||'var(--gray2)'}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  const e = exhibits.find(x => x.id === id);
+  if (!e) return;
+  const el = document.getElementById('dModalImg');
+  el.style.background = e.bg; el.textContent = e.emoji;
+  document.getElementById('dModalBadge').innerHTML = `<span class="badge ${BADGE_CLS[e.genre]||'badge-etc'}">${e.genre}</span>`;
+  document.getElementById('dModalTitle').textContent = e.title;
+  document.getElementById('dModalStars').textContent = starStr(e.stars);
+  document.getElementById('dModalMeta').innerHTML = `
+    <div class="meta-item">🏛️ ${e.museum}</div>
+    <div class="meta-item">📍 ${e.location}</div>
+    <div class="meta-item">📅 ${e.date}</div>
+    <div class="meta-item">🎭 ${e.genre}</div>`;
+  document.getElementById('dModalReview').textContent = e.review;
+  document.getElementById('dModalKeys').innerHTML = e.keywords.map(k=>`<span class="keyword-tag">${k}</span>`).join('');
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function deleteExhibit(id) {
+  exhibits = exhibits.filter(e => e.id !== id);
+  localStorage.setItem('exhibitions', JSON.stringify(exhibits));
+  renderExhibits();
+  showToast('전시 기록이 삭제되었습니다.');
+}
+
+function openAddModal() {
+  selectedStars = 0;
+  document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('on'));
+  ['addTitle','addMuseum','addLocation','addKeywords','addReview'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('addDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('addModal').classList.add('open');
+}
+
+function saveExhibit() {
+  const title = document.getElementById('addTitle').value.trim();
+  if (!title) { showToast('전시 제목을 입력해주세요'); return; }
+  const EMOJIS = {수채화:'🎨',유화:'🖼️',혼합매체:'🎭',사진:'📸',기타:'🏛️'};
+  const BG = {수채화:'linear-gradient(135deg,#a8c8e8,#c8b8e8)',유화:'linear-gradient(135deg,#f5d0a8,#e8a0a0)',혼합매체:'linear-gradient(135deg,#c8b8e8,#a8d8c8)',사진:'linear-gradient(135deg,#a8d8c8,#f5d0a8)',기타:'linear-gradient(135deg,#ede9e4,#c8b8e8)'};
+  const genre = document.getElementById('addGenre').value;
+  const kwStr = document.getElementById('addKeywords').value;
+  const keywords = kwStr ? kwStr.split(',').map(k=>k.trim()).filter(Boolean) : [];
+  const newEx = {
+    id: Date.now(),
+    title,
+    genre,
+    museum: document.getElementById('addMuseum').value || '미술관 미기입',
+    location: document.getElementById('addLocation').value || '위치 미기입',
+    date: document.getElementById('addDate').value || new Date().toISOString().slice(0,10),
+    stars: selectedStars || 3,
+    review: document.getElementById('addReview').value || '관람 소감을 남겨주세요.',
+    keywords,
+    emoji: EMOJIS[genre] || '🏛️',
+    bg: BG[genre] || 'linear-gradient(135deg,#ede9e4,#c8b8e8)'
+  };
+  exhibits.unshift(newEx);
+  localStorage.setItem('exhibitions', JSON.stringify(exhibits));
+  closeModal('addModal');
+  renderExhibits();
+  showToast('전시 기록이 추가되었습니다 🎉');
+}
+
+function renderWishlist() {
+  document.getElementById('wishList').innerHTML = wishlist.map((w,i) => `
+    <div class="wish-item">
+      <div class="wish-dot"></div>
+      <div class="wish-name">${w}</div>
+      <button style="background:none;border:none;color:var(--gray6);cursor:pointer;font-size:0.8rem;" onclick="removeWish(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function showWishInput() { document.getElementById('wishInput').style.display='block'; document.getElementById('wishInput').focus(); }
+
+function addWish(e) {
+  if (e.key !== 'Enter') return;
+  const val = e.target.value.trim();
+  if (val) { wishlist.push(val); localStorage.setItem('exhibit_wishlist', JSON.stringify(wishlist)); renderWishlist(); }
+  e.target.value = ''; e.target.style.display = 'none';
+}
+
+function removeWish(i) {
+  wishlist.splice(i,1);
+  localStorage.setItem('exhibit_wishlist', JSON.stringify(wishlist));
+  renderWishlist();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+init();
+</script>
+</body>
+</html>

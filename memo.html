@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>메모장 — 수채화 일기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:#e8a0a0; --sky:#a8c8e8; --mint:#a8d8c8; --lavender:#c8b8e8;
+  --peach:#f5d0a8; --ink:#2d2a35; --gray:#f8f7f5; --gray2:#ede9e4;
+  --gray6:#8a8078; --white:#fffefb;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--white);color:var(--ink);min-height:100vh;}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.13;pointer-events:none;z-index:0;}
+.blob1{width:500px;height:500px;background:var(--lavender);top:-100px;left:-100px;}
+.blob2{width:400px;height:400px;background:var(--peach);top:200px;right:-80px;}
+.blob3{width:350px;height:350px;background:var(--mint);bottom:100px;left:200px;}
+.blob4{width:300px;height:300px;background:var(--rose);bottom:-50px;right:200px;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(255,254,251,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray2);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.logo{font-family:'Gowun Batang',serif;font-size:1.2rem;color:var(--ink);text-decoration:none;font-weight:700;}
+.nav-links{display:flex;gap:8px;}
+.nav-links a{text-decoration:none;color:var(--gray6);font-size:0.9rem;padding:6px 14px;border-radius:20px;transition:all 0.2s;}
+.nav-links a:hover{background:var(--gray2);color:var(--ink);}
+.nav-links a.active{background:var(--ink);color:var(--white);}
+
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 24px 100px;}
+.page-header{margin-bottom:24px;}
+.page-header h1{font-family:'Gowun Batang',serif;font-size:2rem;color:var(--ink);}
+.page-header p{color:var(--gray6);font-size:0.9rem;margin-top:4px;}
+
+/* toolbar */
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:24px;}
+.search-input{flex:1;min-width:180px;padding:10px 16px;border:1px solid var(--gray2);border-radius:24px;font-size:0.9rem;background:var(--white);outline:none;font-family:'Noto Sans KR',sans-serif;}
+.search-input:focus{border-color:var(--lavender);}
+.filter-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-btn{padding:7px 13px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);color:var(--gray6);font-size:0.82rem;cursor:pointer;transition:all 0.2s;font-family:'Noto Sans KR',sans-serif;}
+.filter-btn.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
+.sort-select{padding:9px 14px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);font-size:0.83rem;outline:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--ink);}
+.btn-new{padding:10px 20px;background:var(--ink);color:var(--white);border:none;border-radius:24px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+
+/* memo grid */
+.memo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+.memo-card{background:var(--white);border:1px solid var(--gray2);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;}
+.memo-card:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(45,42,53,0.1);}
+.memo-accent{height:4px;width:100%;}
+.memo-body{padding:18px;flex:1;display:flex;flex-direction:column;}
+.memo-cat-label{font-size:0.74rem;color:var(--gray6);margin-bottom:8px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;}
+.memo-title{font-family:'Gowun Batang',serif;font-size:1.05rem;color:var(--ink);margin-bottom:8px;line-height:1.4;}
+.memo-content{font-size:0.84rem;color:var(--gray6);line-height:1.7;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1;margin-bottom:14px;}
+.memo-footer{display:flex;align-items:center;justify-content:space-between;}
+.memo-date{font-size:0.76rem;color:var(--gray6);}
+.memo-actions{display:flex;gap:6px;}
+.btn-icon{background:none;border:1px solid var(--gray2);border-radius:12px;padding:4px 9px;font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+.btn-icon:hover{border-color:var(--lavender);background:rgba(200,184,232,0.1);}
+.btn-del-icon:hover{border-color:var(--rose);background:rgba(232,160,160,0.1);}
+
+/* cat colors */
+.cat-technique .memo-accent{background:var(--sky);}
+.cat-exhibit .memo-accent{background:var(--peach);}
+.cat-idea .memo-accent{background:var(--mint);}
+.cat-diary .memo-accent{background:var(--lavender);}
+
+/* fab */
+.fab{position:fixed;bottom:32px;right:32px;width:56px;height:56px;background:var(--ink);color:var(--white);border:none;border-radius:50%;font-size:1.6rem;cursor:pointer;box-shadow:0 4px 20px rgba(45,42,53,0.3);z-index:100;display:flex;align-items:center;justify-content:center;transition:transform 0.2s;}
+.fab:hover{transform:scale(1.1);}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(45,42,53,0.5);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:24px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;padding:28px;position:relative;}
+.modal h2{font-family:'Gowun Batang',serif;font-size:1.3rem;color:var(--ink);margin-bottom:20px;}
+.modal-close-btn{position:absolute;top:16px;right:16px;background:var(--gray2);border:none;width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.85rem;color:var(--gray6);margin-bottom:6px;font-weight:500;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--gray2);border-radius:12px;font-size:0.9rem;background:var(--white);outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--ink);}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--lavender);}
+.form-group textarea{resize:vertical;min-height:200px;}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.btn-primary{background:var(--ink);color:var(--white);border:none;padding:10px 24px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.btn-cancel{background:none;border:1px solid var(--gray2);padding:10px 20px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--gray6);}
+
+/* detail modal */
+.detail-modal-inner{max-width:560px;}
+.detail-cat-label{font-size:0.78rem;color:var(--gray6);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;}
+.detail-title{font-family:'Gowun Batang',serif;font-size:1.5rem;color:var(--ink);margin-bottom:12px;}
+.detail-content{font-size:0.92rem;color:var(--ink);line-height:1.9;margin-bottom:20px;white-space:pre-wrap;}
+.detail-date{font-size:0.8rem;color:var(--gray6);margin-bottom:16px;}
+.detail-actions{display:flex;gap:10px;}
+
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--white);padding:12px 24px;border-radius:24px;font-size:0.9rem;z-index:300;transition:transform 0.3s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.no-results{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--gray6);}
+.memo-count{color:var(--gray6);font-size:0.85rem;margin-bottom:12px;}
+
+@media(max-width:860px){.toolbar{flex-wrap:wrap;}.search-input{width:100%;}}
+@media(max-width:640px){.memo-grid{grid-template-columns:1fr;}.toolbar{gap:8px;}}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="blob blob4"></div>
+
+<nav>
+  <a href="index.html" class="logo">🎨 수채화 일기</a>
+  <div class="nav-links">
+    <a href="gallery.html">갤러리</a>
+    <a href="technique.html">기법 사전</a>
+    <a href="exhibit.html">전시 관람록</a>
+    <a href="memo.html" class="active">메모장</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>내 메모장</h1>
+    <p>수채화와 관련된 모든 생각과 기록을 여기에 남겨요 ✍️</p>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 제목 또는 내용 검색..." oninput="renderMemos()">
+    <div class="filter-btns" id="filterBtns">
+      <button class="filter-btn active" data-cat="전체">전체</button>
+      <button class="filter-btn" data-cat="technique">🎓 기법</button>
+      <button class="filter-btn" data-cat="exhibit">🏛️ 전시</button>
+      <button class="filter-btn" data-cat="idea">💡 아이디어</button>
+      <button class="filter-btn" data-cat="diary">📖 그림 일기</button>
+    </div>
+    <select class="sort-select" id="sortSelect" onchange="renderMemos()">
+      <option value="newest">최신순</option>
+      <option value="oldest">오래된순</option>
+    </select>
+    <button class="btn-new" onclick="openAddModal()">+ 새 메모</button>
+  </div>
+
+  <div class="memo-count" id="memoCount"></div>
+  <div class="memo-grid" id="memoGrid"></div>
+</main>
+
+<button class="fab" onclick="openAddModal()" title="새 메모">+</button>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2 id="editModalTitle">새 메모</h2>
+    <button class="modal-close-btn" onclick="closeModal('editModal')">✕</button>
+    <div class="form-group">
+      <label>제목</label>
+      <input type="text" id="editTitle" placeholder="메모 제목">
+    </div>
+    <div class="form-group">
+      <label>카테고리</label>
+      <select id="editCat">
+        <option value="technique">🎓 기법</option>
+        <option value="exhibit">🏛️ 전시</option>
+        <option value="idea">💡 아이디어</option>
+        <option value="diary">📖 그림 일기</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>내용</label>
+      <textarea id="editContent" placeholder="메모 내용을 자유롭게 적어주세요."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal('editModal')">취소</button>
+      <button class="btn-primary" onclick="saveMemo()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal detail-modal-inner">
+    <button class="modal-close-btn" onclick="closeModal('detailModal')">✕</button>
+    <div class="detail-cat-label" id="detailCat"></div>
+    <div class="detail-title" id="detailTitle"></div>
+    <div class="detail-date" id="detailDate"></div>
+    <div class="detail-content" id="detailContent"></div>
+    <div class="detail-actions">
+      <button class="btn-primary" onclick="editFromDetail()">✏️ 편집</button>
+      <button class="btn-cancel" onclick="closeModal('detailModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_MEMOS = [
+  {id:1,title:"웨트 온 웨트 연습 일지",cat:"technique",content:"오늘은 웨트 온 웨트 기법을 집중적으로 연습했다.\n\n물 조절이 정말 어렵다는 걸 다시 한번 느꼈다. 종이가 너무 젖으면 물감이 한 방향으로 흘러가고, 덜 젖으면 번짐이 생기지 않는다. 윤기가 있을 때 물감을 올리는 타이밍이 핵심.\n\n오늘의 깨달음: 기다림이 수채화의 반이다.",date:"2026-04-20"},
+  {id:2,title:"물 조절이 핵심이다",cat:"technique",content:"수채화에서 물의 양을 조절하는 것이 모든 기법의 기본임을 다시 깨달았다.\n\n붓에 물이 너무 많으면 색이 흘러내리고, 너무 적으면 딱딱한 느낌이 든다. 황금비율을 몸으로 익히는 수밖에 없다.",date:"2026-04-12"},
+  {id:3,title:"모네 전시 감상",cat:"exhibit",content:"국립현대미술관에서 모네 특별전을 관람했다.\n\n수련 연작 앞에서 한동안 발이 떨어지지 않았다. 가까이서 보면 단순한 붓터치들이 멀리서 보면 완벽한 빛의 순간으로 완성된다.\n\n수채화도 마찬가지 아닐까. 디테일이 아닌 전체적인 인상을 담는 것이 중요하다.",date:"2026-04-10"},
+  {id:4,title:"수채화 기획전 메모",cat:"exhibit",content:"서울시립미술관 현대 수채화전.\n\n가장 인상 깊었던 작품: 대형 종이에 번짐만으로 구성된 추상 수채화. 색의 충돌과 조화가 감정적으로 와닿았다.\n\n다음 작품에 시도해볼 것: 종이 크기를 키워서 더 자유롭게 번짐 표현하기.",date:"2026-03-02"},
+  {id:5,title:"다음에 그리고 싶은 풍경",cat:"idea",content:"아이디어 목록:\n\n1. 비 오는 날 창가 풍경 — 빗방울이 유리에 맺히는 장면\n2. 새벽 안개 속 숲길 — 웨트 온 웨트로 몽환적으로\n3. 할머니 댁 마당의 봄 — 감성적인 기억 담기\n4. 한강에서 바라본 노을\n5. 고양이가 창가에 앉아있는 정물",date:"2026-04-18"},
+  {id:6,title:"새로운 색 조합 실험",cat:"idea",content:"색 조합 실험 기록:\n\n- 울트라마린 + 번트 시에나 = 따뜻한 갈색 계열 (그림자에 좋음)\n- 퍼머넌트 로즈 + 코발트 블루 = 라벤더빛 보라 (꽃 표현 굿)\n- 레몬 옐로우 + 비리디언 = 연한 봄 초록\n\n다음 실험: 프탈로 블루 계열 혼색",date:"2026-03-28"},
+  {id:7,title:"오늘의 그림 일기",cat:"diary",content:"2026년 4월 22일, 맑음.\n\n오늘은 오랜만에 카페에서 스케치북을 펼쳤다. 맞은편 창가에 앉은 사람을 몰래 관찰하며 빠른 드로잉을 했다.\n\n수채화는 아니었지만 관찰력을 기르는 데는 최고의 연습이었다. 빛이 머리카락에 반사되는 방식, 옷 주름의 흐름...\n\n내일은 이것을 참고해서 수채화로 인물 습작을 해봐야겠다.",date:"2026-04-22"},
+];
+
+const CAT_INFO = {
+  technique:{label:'🎓 기법',accent:'var(--sky)'},
+  exhibit:{label:'🏛️ 전시',accent:'var(--peach)'},
+  idea:{label:'💡 아이디어',accent:'var(--mint)'},
+  diary:{label:'📖 그림 일기',accent:'var(--lavender)'},
+};
+
+let memos = [];
+let currentCat = '전체';
+let editingId = null;
+let detailId = null;
+
+function init() {
+  // merge all_memos + tech_memos from technique.html
+  let saved = localStorage.getItem('all_memos');
+  memos = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_MEMOS));
+
+  // merge tech_memos
+  const techMemos = JSON.parse(localStorage.getItem('tech_memos') || '[]');
+  techMemos.forEach(tm => {
+    const exists = memos.find(m => m.title === tm.title && m.cat === 'technique' && m.date === tm.date);
+    if (!exists) {
+      memos.push({ id: Date.now() + Math.random(), title: tm.title, cat: 'technique', content: tm.content, date: tm.date });
+    }
+  });
+
+  setupFilters();
+  renderMemos();
+}
+
+function setupFilters() {
+  document.querySelectorAll('#filterBtns .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterBtns .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      renderMemos();
+    });
+  });
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let list = memos.filter(m => {
+    const matchCat = currentCat === '전체' || m.cat === currentCat;
+    const matchQ = !q || m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  if (sort === 'newest') list.sort((a,b) => b.date.localeCompare(a.date));
+  else list.sort((a,b) => a.date.localeCompare(b.date));
+  return list;
+}
+
+function renderMemos() {
+  const list = getFiltered();
+  const grid = document.getElementById('memoGrid');
+  document.getElementById('memoCount').textContent = `총 ${list.length}개의 메모`;
+  if (!list.length) {
+    grid.innerHTML = '<div class="no-results">메모가 없습니다. 새 메모를 작성해보세요 ✍️</div>';
+    return;
+  }
+  grid.innerHTML = list.map(m => {
+    const info = CAT_INFO[m.cat] || {label:m.cat,accent:'var(--gray2)'};
+    return `<div class="memo-card cat-${m.cat}" onclick="openDetail(${m.id})">
+      <div class="memo-accent" style="background:${info.accent}"></div>
+      <div class="memo-body">
+        <div class="memo-cat-label">${info.label}</div>
+        <div class="memo-title">${m.title}</div>
+        <div class="memo-content">${m.content}</div>
+        <div class="memo-footer">
+          <span class="memo-date">${m.date}</span>
+          <div class="memo-actions" onclick="event.stopPropagation()">
+            <button class="btn-icon" onclick="openEditModal(${m.id})">✏️</button>
+            <button class="btn-icon btn-del-icon" onclick="deleteMemo(${m.id})">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  const m = memos.find(x => x.id == id);
+  if (!m) return;
+  detailId = id;
+  const info = CAT_INFO[m.cat] || {label:m.cat};
+  document.getElementById('detailCat').textContent = info.label;
+  document.getElementById('detailTitle').textContent = m.title;
+  document.getElementById('detailDate').textContent = '작성일 ' + m.date;
+  document.getElementById('detailContent').textContent = m.content;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function editFromDetail() {
+  closeModal('detailModal');
+  openEditModal(detailId);
+}
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('editModalTitle').textContent = '새 메모';
+  document.getElementById('editTitle').value = '';
+  document.getElementById('editContent').value = '';
+  document.getElementById('editCat').value = 'technique';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const m = memos.find(x => x.id == id);
+  if (!m) return;
+  editingId = id;
+  document.getElementById('editModalTitle').textContent = '메모 편집';
+  document.getElementById('editTitle').value = m.title;
+  document.getElementById('editContent').value = m.content;
+  document.getElementById('editCat').value = m.cat;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveMemo() {
+  const title = document.getElementById('editTitle').value.trim();
+  if (!title) { showToast('제목을 입력해주세요'); return; }
+  const content = document.getElementById('editContent').value.trim() || '(내용 없음)';
+  const cat = document.getElementById('editCat').value;
+  const date = new Date().toISOString().slice(0,10);
+
+  if (editingId !== null) {
+    const idx = memos.findIndex(m => m.id == editingId);
+    if (idx >= 0) { memos[idx] = {...memos[idx], title, content, cat, date}; }
+  } else {
+    memos.unshift({ id: Date.now(), title, cat, content, date });
+  }
+
+  localStorage.setItem('all_memos', JSON.stringify(memos));
+  // if technique memo, also sync to tech_memos
+  if (cat === 'technique') {
+    const techMemos = JSON.parse(localStorage.getItem('tech_memos') || '[]');
+    techMemos.push({title, content, date, cat:'technique'});
+    localStorage.setItem('tech_memos', JSON.stringify(techMemos));
+  }
+
+  closeModal('editModal');
+  renderMemos();
+  showToast(editingId !== null ? '메모가 수정되었습니다 ✏️' : '메모가 저장되었습니다 📝');
+}
+
+function deleteMemo(id) {
+  memos = memos.filter(m => m.id != id);
+  localStorage.setItem('all_memos', JSON.stringify(memos));
+  renderMemos();
+  showToast('메모가 삭제되었습니다.');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+init();
+</script>
+</body>
+</html>

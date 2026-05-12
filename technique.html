@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기법 사전 — 수채화 일기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:#e8a0a0; --sky:#a8c8e8; --mint:#a8d8c8; --lavender:#c8b8e8;
+  --peach:#f5d0a8; --ink:#2d2a35; --gray:#f8f7f5; --gray2:#ede9e4;
+  --gray6:#8a8078; --white:#fffefb;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--white);color:var(--ink);min-height:100vh;}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.13;pointer-events:none;z-index:0;}
+.blob1{width:500px;height:500px;background:var(--mint);top:-100px;left:-100px;}
+.blob2{width:400px;height:400px;background:var(--sky);top:200px;right:-80px;}
+.blob3{width:350px;height:350px;background:var(--lavender);bottom:100px;left:200px;}
+.blob4{width:300px;height:300px;background:var(--peach);bottom:-50px;right:200px;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(255,254,251,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray2);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.logo{font-family:'Gowun Batang',serif;font-size:1.2rem;color:var(--ink);text-decoration:none;font-weight:700;}
+.nav-links{display:flex;gap:8px;}
+.nav-links a{text-decoration:none;color:var(--gray6);font-size:0.9rem;padding:6px 14px;border-radius:20px;transition:all 0.2s;}
+.nav-links a:hover{background:var(--gray2);color:var(--ink);}
+.nav-links a.active{background:var(--ink);color:var(--white);}
+
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:32px 24px;}
+.page-header{margin-bottom:28px;}
+.page-header h1{font-family:'Gowun Batang',serif;font-size:2rem;color:var(--ink);}
+.page-header p{color:var(--gray6);font-size:0.9rem;margin-top:4px;}
+
+.layout{display:grid;grid-template-columns:1fr 280px;gap:28px;align-items:start;}
+
+/* filter */
+.filter-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.filter-btn{padding:7px 14px;border:1px solid var(--gray2);border-radius:20px;background:var(--white);color:var(--gray6);font-size:0.83rem;cursor:pointer;transition:all 0.2s;font-family:'Noto Sans KR',sans-serif;}
+.filter-btn.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
+
+/* technique card */
+.tech-card{background:var(--white);border:1px solid var(--gray2);border-radius:20px;overflow:hidden;margin-bottom:20px;display:flex;gap:0;}
+.tech-visual{width:180px;min-height:200px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;}
+.tech-visual::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 60%, rgba(255,255,255,0.3) 0%, transparent 60%);}
+.tech-content{flex:1;padding:24px;}
+.badge-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:500;}
+.badge-wet{background:#d0e8ff;color:#1a5276;}
+.badge-dry{background:#fde8d0;color:#a0522d;}
+.badge-special{background:#e8d5f5;color:#6b3fa0;}
+.badge-basic{background:#d4edda;color:#2d6a4f;}
+.badge-mid{background:#fff3cd;color:#856404;}
+.badge-advanced{background:#f8d7da;color:#842029;}
+.diff-dots{display:flex;gap:3px;margin-bottom:8px;}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gray2);}
+.dot.on{background:var(--ink);}
+.tech-title{font-family:'Gowun Batang',serif;font-size:1.3rem;color:var(--ink);margin-bottom:4px;}
+.tech-sub{font-size:0.85rem;color:var(--gray6);margin-bottom:12px;}
+.tech-desc{font-size:0.88rem;color:var(--ink);line-height:1.8;margin-bottom:14px;}
+.tip-box{background:rgba(200,184,232,0.15);border-left:3px solid var(--lavender);padding:10px 14px;border-radius:0 10px 10px 0;font-size:0.84rem;color:var(--ink);margin-bottom:14px;line-height:1.7;}
+.tip-box strong{color:#6b3fa0;}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.step-chip{padding:4px 12px;background:var(--gray2);border-radius:12px;font-size:0.78rem;color:var(--ink);}
+.tech-footer{display:flex;align-items:center;justify-content:space-between;}
+.tech-meta{display:flex;gap:10px;font-size:0.78rem;color:var(--gray6);}
+.btn-memo{padding:8px 16px;border-radius:16px;border:1px solid var(--lavender);background:rgba(200,184,232,0.1);color:#6b3fa0;font-size:0.83rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.2s;}
+.btn-memo:hover{background:rgba(200,184,232,0.25);}
+
+/* sidebar */
+.sidebar{display:flex;flex-direction:column;gap:20px;}
+.side-card{background:var(--white);border:1px solid var(--gray2);border-radius:20px;padding:20px;}
+.side-card h3{font-family:'Gowun Batang',serif;font-size:1rem;color:var(--ink);margin-bottom:16px;}
+
+/* skill ring */
+.skill-ring-wrap{display:flex;justify-content:center;margin-bottom:16px;}
+.skill-bars{display:flex;flex-direction:column;gap:10px;}
+.skill-item{display:flex;flex-direction:column;gap:4px;}
+.skill-label{font-size:0.78rem;color:var(--gray6);display:flex;justify-content:space-between;}
+.skill-track{height:6px;background:var(--gray2);border-radius:3px;overflow:hidden;}
+.skill-fill{height:100%;border-radius:3px;transition:width 0.6s;}
+
+/* recent memos */
+.memo-item{padding:10px 0;border-bottom:1px solid var(--gray2);}
+.memo-item:last-child{border:none;}
+.memo-item-title{font-size:0.85rem;color:var(--ink);margin-bottom:2px;}
+.memo-item-date{font-size:0.75rem;color:var(--gray6);}
+.link-to-memo{display:inline-block;margin-top:10px;font-size:0.82rem;color:#6b3fa0;text-decoration:none;}
+.link-to-memo:hover{text-decoration:underline;}
+
+/* practice order */
+.practice-list{list-style:none;counter-reset:step;}
+.practice-list li{counter-increment:step;display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray2);font-size:0.85rem;color:var(--ink);}
+.practice-list li:last-child{border:none;}
+.practice-list li::before{content:counter(step);min-width:22px;height:22px;background:var(--ink);color:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(45,42,53,0.5);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:24px;max-width:480px;width:100%;padding:28px;position:relative;}
+.modal h2{font-family:'Gowun Batang',serif;font-size:1.3rem;color:var(--ink);margin-bottom:20px;}
+.modal-close-btn{position:absolute;top:16px;right:16px;background:var(--gray2);border:none;width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.85rem;color:var(--gray6);margin-bottom:6px;font-weight:500;}
+.form-group input,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--gray2);border-radius:12px;font-size:0.9rem;background:var(--white);outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--ink);}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--lavender);}
+.form-group textarea{resize:vertical;min-height:100px;}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;}
+.btn-primary{background:var(--ink);color:var(--white);border:none;padding:10px 24px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.btn-cancel{background:none;border:1px solid var(--gray2);padding:10px 20px;border-radius:20px;font-size:0.9rem;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--gray6);}
+
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--white);padding:12px 24px;border-radius:24px;font-size:0.9rem;z-index:300;transition:transform 0.3s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.no-results{padding:40px;text-align:center;color:var(--gray6);}
+
+@media(max-width:860px){.layout{grid-template-columns:1fr;}.tech-card{flex-direction:column;}.tech-visual{width:100%;min-height:140px;}}
+@media(max-width:640px){.tech-content{padding:16px;}}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="blob blob4"></div>
+
+<nav>
+  <a href="index.html" class="logo">🎨 수채화 일기</a>
+  <div class="nav-links">
+    <a href="gallery.html">갤러리</a>
+    <a href="technique.html" class="active">기법 사전</a>
+    <a href="exhibit.html">전시 관람록</a>
+    <a href="memo.html">메모장</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>기법 사전</h1>
+    <p>수채화의 다양한 기법을 배우고 나만의 스타일을 찾아보세요 🖌️</p>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="filter-btns" id="filterBtns">
+        <button class="filter-btn active" data-f="전체">전체</button>
+        <button class="filter-btn" data-f="wet">웨트 기법</button>
+        <button class="filter-btn" data-f="dry">드라이 기법</button>
+        <button class="filter-btn" data-f="special">특수 기법</button>
+        <button class="filter-btn" data-f="basic">기초</button>
+        <button class="filter-btn" data-f="mid">중급</button>
+        <button class="filter-btn" data-f="advanced">고급</button>
+      </div>
+      <div id="techList"></div>
+    </div>
+
+    <div class="sidebar">
+      <!-- 숙련도 카드 -->
+      <div class="side-card">
+        <h3>🏆 나의 숙련도</h3>
+        <div class="skill-ring-wrap">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#ede9e4" stroke-width="10"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#a8d8c8" stroke-width="10"
+              stroke-dasharray="264" stroke-dashoffset="92" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" font-size="18" fill="#2d2a35" font-family="Gowun Batang">65%</text>
+          </svg>
+        </div>
+        <div class="skill-bars" id="skillBars"></div>
+      </div>
+
+      <!-- 최근 메모 -->
+      <div class="side-card">
+        <h3>📝 나의 기법 메모</h3>
+        <div id="recentMemos"><p style="font-size:0.85rem;color:var(--gray6);">아직 메모가 없어요.</p></div>
+        <a href="memo.html" class="link-to-memo">메모장으로 →</a>
+      </div>
+
+      <!-- 연습 순서 -->
+      <div class="side-card">
+        <h3>📚 추천 연습 순서</h3>
+        <ul class="practice-list">
+          <li>웨트 온 웨트로 번짐 연습</li>
+          <li>웨트 온 드라이로 경계 연습</li>
+          <li>그라데이션 워시 숙달</li>
+          <li>드라이브러시 질감 표현</li>
+          <li>글레이징·마스킹 응용</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 메모 모달 -->
+<div class="modal-overlay" id="memoModal">
+  <div class="modal">
+    <h2>기법 메모 남기기 📝</h2>
+    <button class="modal-close-btn" onclick="closeMemoModal()">✕</button>
+    <div class="form-group">
+      <label>제목</label>
+      <input type="text" id="memoTitle" readonly>
+    </div>
+    <div class="form-group">
+      <label>메모 내용</label>
+      <textarea id="memoContent" placeholder="기법을 연습하며 느낀 점, 팁, 주의사항 등을 자유롭게 작성해보세요."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeMemoModal()">취소</button>
+      <button class="btn-primary" onclick="saveMemo()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TECHNIQUES = [
+  {id:'wet-wet',type:'wet',level:'basic',diff:1,emoji:'💧',bg:'linear-gradient(135deg,#a8c8e8,#a8d8c8)',
+   title:'웨트 온 웨트 (Wet on Wet)',sub:'축축한 종이 위에 물감을 얹는 기법',
+   desc:'물을 충분히 적신 종이 위에 물감을 올려 자연스러운 번짐 효과를 만드는 기법입니다. 경계가 부드럽게 번지며 몽환적이고 서정적인 분위기를 연출할 수 있어요. 하늘, 안개, 수면 반사 등의 표현에 탁월합니다.',
+   tip:'물과 물감의 비율이 핵심! 종이가 너무 젖으면 물감이 퍼져버리고, 덜 젖으면 번짐이 생기지 않아요. 윤기 있게 빛날 정도가 적당합니다.',
+   steps:['물 충분히 적시기','물감 묽게 풀기','붓으로 툭툭 올리기','자연 건조'],
+   meta:{time:'20–30분',paper:'수채화 전용지 300g 이상',brush:'넓은 평붓'}},
+  {id:'wet-dry',type:'wet',level:'basic',diff:1,emoji:'🌸',bg:'linear-gradient(135deg,#f5d0a8,#e8a0a0)',
+   title:'웨트 온 드라이 (Wet on Dry)',sub:'마른 종이 위에 물감을 올리는 기법',
+   desc:'완전히 건조된 종이 위에 물감을 칠해 선명하고 또렷한 경계선을 만드는 기법입니다. 세밀한 묘사, 윤곽선 표현, 디테일 작업에 주로 활용됩니다. 웨트 온 웨트와 함께 사용하면 깊이감이 생깁니다.',
+   tip:'이전 레이어가 완전히 마른 후 작업하세요. 드라이어를 사용하면 빠르게 건조할 수 있지만, 자연 건조가 발색에 더 좋아요.',
+   steps:['이전 레이어 완전 건조','연필로 스케치','물감 적당히 묽게','선명하게 채색'],
+   meta:{time:'30–60분',paper:'세목 또는 중목 수채화지',brush:'세필 또는 라운드붓'}},
+  {id:'gradient',type:'wet',level:'basic',diff:1,emoji:'🌅',bg:'linear-gradient(135deg,#f5d0a8,#c8b8e8)',
+   title:'그라데이션 워시 (Gradient Wash)',sub:'색이 자연스럽게 이어지는 번짐 기법',
+   desc:'한 가지 색이 점점 연해지거나, 두 가지 색이 서로 자연스럽게 이어지는 기법입니다. 하늘 배경, 물 표현, 감성적인 배경 만들기에 필수적인 기본 기법입니다.',
+   tip:'종이를 살짝 기울여서 중력을 활용하면 더 자연스러운 그라데이션이 만들어져요. 물의 양으로 농도를 조절하는 연습을 꾸준히 해보세요.',
+   steps:['종이 물로 축이기','진한 색부터 시작','물 비율 늘려가기','끝에서 맑은 물로 마무리'],
+   meta:{time:'15–25분',paper:'수채화 전용지',brush:'넓은 평붓 또는 구형붓'}},
+  {id:'drybrush',type:'dry',level:'mid',diff:2,emoji:'🖌️',bg:'linear-gradient(135deg,#a8d8c8,#a8c8e8)',
+   title:'드라이브러시 (Dry Brush)',sub:'붓에 물을 최소화해 거친 질감 표현',
+   desc:'붓의 물기를 최대한 제거한 후 빠르게 스쳐서 종이의 결이 드러나는 거친 질감을 표현합니다. 나무 껍질, 바위, 파도, 풀숲 등 거친 표면 묘사에 탁월합니다.',
+   tip:'붓을 키친타월이나 천에 꾹 눌러서 수분을 완전히 제거하세요. 팔꿈치가 아닌 손목 스냅을 이용해 가볍게 쓸어내리는 게 핵심입니다.',
+   steps:['붓 물기 완전 제거','진한 물감 묻히기','빠른 속도로 쓸기','겹쳐서 질감 쌓기'],
+   meta:{time:'10–20분',paper:'거친 결의 수채화지 (황목)',brush:'납작한 평붓'}},
+  {id:'glazing',type:'dry',level:'mid',diff:2,emoji:'🌿',bg:'linear-gradient(135deg,#a8d8c8,#c8b8e8)',
+   title:'글레이징 (Glazing)',sub:'투명 레이어를 반복해 색 깊이 내기',
+   desc:'완전히 건조된 레이어 위에 투명한 물감을 얇게 덧칠하는 기법입니다. 마치 유리를 겹치듯 색을 쌓아 복잡하고 풍부한 색감을 만들어냅니다. 피부 표현, 보석, 유리 물체 묘사에 자주 쓰입니다.',
+   tip:'각 레이어는 반드시 완전히 건조 후 다음 레이어를 올려야 해요. 물감이 너무 진하면 아래 색이 가려지므로 항상 묽게 사용하세요.',
+   steps:['베이스 레이어 건조','묽은 물감 준비','얇게 덧칠','반복(3–7회)'],
+   meta:{time:'1–3시간(건조 포함)',paper:'수채화 전용지',brush:'소프트 라운드붓'}},
+  {id:'masking',type:'special',level:'advanced',diff:3,emoji:'✨',bg:'linear-gradient(135deg,#c8b8e8,#f5d0a8)',
+   title:'마스킹 (Masking)',sub:'마스킹액으로 흰 영역 보존하기',
+   desc:'마스킹 유체(masking fluid)를 흰 종이 위에 발라서 그 부분을 보호하고, 전체에 물감을 바른 뒤 마스킹을 제거해 날카로운 흰 영역을 살리는 기법입니다. 빛 반사, 별, 눈, 물방울 등 표현에 씁니다.',
+   tip:'마스킹 유체가 붓에 굳어버릴 수 있으니 비누를 미리 칠한 붓을 사용하세요. 물감이 완전히 마른 후 지우개처럼 떼어내면 됩니다.',
+   steps:['마스킹액 도포','완전 건조','물감 채색 및 건조','마스킹 제거'],
+   meta:{time:'40–60분',paper:'수채화 전용지',brush:'낡은 붓 또는 전용 펜'}},
+  {id:'bloom',type:'wet',level:'advanced',diff:3,emoji:'🫧',bg:'linear-gradient(135deg,#a8c8e8,#e8a0a0)',
+   title:'블룸/백런 (Bloom/Backrun)',sub:'물이 번지며 만드는 우연의 효과',
+   desc:'반건조 상태의 물감 위에 더 묽은 물이나 물감을 떨어뜨려 꽃처럼 번지는 독특한 패턴을 만드는 기법입니다. 완전히 제어하기 어렵지만, 이 우연성이 수채화만의 매력을 극대화합니다.',
+   tip:'타이밍이 모든 것입니다! 너무 젖으면 번짐이 생기지 않고, 너무 마르면 선명한 경계가 생깁니다. 윤기가 사라지기 직전에 물감을 올리세요.',
+   steps:['첫 레이어 칠하기','반건조 상태 관찰','묽은 물감 한 방울','번짐 자연 건조'],
+   meta:{time:'20–40분',paper:'수채화 전용지 300g',brush:'라운드붓'}},
+];
+
+const SKILLS = [
+  {name:'웨트 온 웨트',pct:75,color:'var(--sky)'},
+  {name:'웨트 온 드라이',pct:85,color:'var(--mint)'},
+  {name:'그라데이션',pct:70,color:'var(--peach)'},
+  {name:'드라이브러시',pct:50,color:'var(--rose)'},
+  {name:'글레이징',pct:40,color:'var(--lavender)'},
+];
+
+let currentFilter = '전체';
+
+function init() {
+  setupFilters();
+  renderTechs();
+  renderSkills();
+  renderRecentMemos();
+}
+
+function setupFilters() {
+  document.querySelectorAll('#filterBtns .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterBtns .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.f;
+      renderTechs();
+    });
+  });
+}
+
+function getFiltered() {
+  if (currentFilter === '전체') return TECHNIQUES;
+  return TECHNIQUES.filter(t => t.type === currentFilter || t.level === currentFilter);
+}
+
+function diffDots(n) {
+  return [1,2,3].map(i => `<div class="dot${i<=n?' on':''}"></div>`).join('');
+}
+
+function renderTechs() {
+  const list = getFiltered();
+  const el = document.getElementById('techList');
+  if (!list.length) { el.innerHTML = '<div class="no-results">해당 기법이 없습니다.</div>'; return; }
+  const typeLabel = {wet:'웨트 기법',dry:'드라이 기법',special:'특수 기법'};
+  const levelLabel = {basic:'기초',mid:'중급',advanced:'고급'};
+  const typeBadge = {wet:'badge-wet',dry:'badge-dry',special:'badge-special'};
+  const levelBadge = {basic:'badge-basic',mid:'badge-mid',advanced:'badge-advanced'};
+  el.innerHTML = list.map(t => `
+    <div class="tech-card">
+      <div class="tech-visual" style="background:${t.bg}">${t.emoji}</div>
+      <div class="tech-content">
+        <div class="badge-row">
+          <span class="badge ${typeBadge[t.type]}">${typeLabel[t.type]}</span>
+          <span class="badge ${levelBadge[t.level]}">${levelLabel[t.level]}</span>
+        </div>
+        <div class="diff-dots">${diffDots(t.diff)}</div>
+        <div class="tech-title">${t.title}</div>
+        <div class="tech-sub">${t.sub}</div>
+        <div class="tech-desc">${t.desc}</div>
+        <div class="tip-box"><strong>💡 팁:</strong> ${t.tip}</div>
+        <div class="steps">${t.steps.map((s,i) => `<span class="step-chip">${i+1}. ${s}</span>`).join('')}</div>
+        <div class="tech-footer">
+          <div class="tech-meta">
+            <span>⏱️ ${t.meta.time}</span>
+            <span>📄 ${t.meta.paper}</span>
+          </div>
+          <button class="btn-memo" onclick="openMemoModal('${t.title}')">📝 메모 남기기</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSkills() {
+  document.getElementById('skillBars').innerHTML = SKILLS.map(s => `
+    <div class="skill-item">
+      <div class="skill-label"><span>${s.name}</span><span>${s.pct}%</span></div>
+      <div class="skill-track"><div class="skill-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderRecentMemos() {
+  const memos = JSON.parse(localStorage.getItem('tech_memos') || '[]');
+  const el = document.getElementById('recentMemos');
+  if (!memos.length) { el.innerHTML = '<p style="font-size:0.85rem;color:var(--gray6);">아직 메모가 없어요.</p>'; return; }
+  const recent = memos.slice(-3).reverse();
+  el.innerHTML = recent.map(m => `
+    <div class="memo-item">
+      <div class="memo-item-title">${m.title}</div>
+      <div class="memo-item-date">${m.date}</div>
+    </div>
+  `).join('');
+}
+
+function openMemoModal(title) {
+  document.getElementById('memoTitle').value = title + ' — 메모';
+  document.getElementById('memoContent').value = '';
+  document.getElementById('memoModal').classList.add('open');
+}
+
+function closeMemoModal() { document.getElementById('memoModal').classList.remove('open'); }
+
+function saveMemo() {
+  const title = document.getElementById('memoTitle').value;
+  const content = document.getElementById('memoContent').value.trim();
+  if (!content) { showToast('내용을 입력해주세요'); return; }
+  const memos = JSON.parse(localStorage.getItem('tech_memos') || '[]');
+  memos.push({ title, content, date: new Date().toISOString().slice(0,10), cat: 'technique' });
+  localStorage.setItem('tech_memos', JSON.stringify(memos));
+  closeMemoModal();
+  renderRecentMemos();
+  showToast('메모가 저장되었습니다 📝');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+init();
+</script>
+</body>
+</html>
